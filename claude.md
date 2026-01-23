@@ -267,7 +267,14 @@ index.html      - Landing page with 3 module cards
 seasons.html    - Seasons & Revolution (Three.js interactive)
 daynight.html   - Day & Night (coming soon)
 moon.html       - Moon & Tides (coming soon)
+.claude/        - Claude Code project configuration
 ```
+
+## Claude Code Configuration
+
+The `.claude/` directory contains project-level Claude Code settings, including the `frontend-design` skill that enforces the design guidelines for this project. This ensures consistent aesthetics when generating new UI components or pages.
+
+Key skill: `.claude/skills/frontend-design` - Guides creation of distinctive, production-grade frontend interfaces following this project's space/astronomy theme.
 
 ## Educational Content Guidelines
 
