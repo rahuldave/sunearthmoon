@@ -1,0 +1,1811 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Why Do We Have Seasons? | Earth & Sun Explorer</title>
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --space-deep: #0a0a1a;
+            --space-purple: #1a1a3e;
+            --sun-core: #fff7e6;
+            --sun-glow: #ffb347;
+            --sun-corona: #ff6b35;
+            --earth-blue: #4a90d9;
+            --summer-warm: #ff9f43;
+            --winter-cool: #74b9ff;
+            --accent-mint: #00d2d3;
+            --text-light: #f0f0f0;
+            --text-muted: #a0a0c0;
+            --panel-bg: rgba(20, 20, 50, 0.85);
+            --panel-border: rgba(255, 255, 255, 0.1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background: var(--space-deep);
+            color: var(--text-light);
+            overflow: hidden;
+            min-height: 100vh;
+        }
+
+        /* Stars background */
+        .stars {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .star {
+            position: absolute;
+            background: white;
+            border-radius: 50%;
+            animation: twinkle 3s ease-in-out infinite;
+        }
+
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.3; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.2); }
+        }
+
+        /* Canvas container */
+        #canvas-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+        }
+
+        /* Header */
+        .header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            padding: 24px 40px;
+            z-index: 100;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: linear-gradient(to bottom, rgba(10, 10, 26, 0.9), transparent);
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo-icon {
+            width: 48px;
+            height: 48px;
+            background: linear-gradient(135deg, var(--sun-glow), var(--sun-corona));
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 0 30px rgba(255, 179, 71, 0.5);
+            animation: pulse-glow 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse-glow {
+            0%, 100% { box-shadow: 0 0 30px rgba(255, 179, 71, 0.5); }
+            50% { box-shadow: 0 0 50px rgba(255, 179, 71, 0.8); }
+        }
+
+        .logo-text {
+            font-family: 'Fredoka', sans-serif;
+            font-size: 1.5rem;
+            font-weight: 600;
+            background: linear-gradient(135deg, var(--sun-glow), var(--accent-mint));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .nav-hint {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .nav-hint kbd {
+            background: var(--panel-bg);
+            border: 1px solid var(--panel-border);
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-family: inherit;
+            font-size: 0.85rem;
+        }
+
+        /* Season indicator */
+        .season-indicator {
+            position: fixed;
+            top: 100px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 100;
+            text-align: center;
+        }
+
+        .current-season {
+            font-family: 'Fredoka', sans-serif;
+            font-size: 2.5rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 4px;
+            margin-bottom: 8px;
+            transition: all 0.5s ease;
+        }
+
+        .current-season.summer { color: var(--summer-warm); text-shadow: 0 0 30px rgba(255, 159, 67, 0.6); }
+        .current-season.autumn { color: #e17055; text-shadow: 0 0 30px rgba(225, 112, 85, 0.6); }
+        .current-season.winter { color: var(--winter-cool); text-shadow: 0 0 30px rgba(116, 185, 255, 0.6); }
+        .current-season.spring { color: #00b894; text-shadow: 0 0 30px rgba(0, 184, 148, 0.6); }
+
+        .hemisphere-label {
+            font-size: 1rem;
+            color: var(--text-muted);
+            font-weight: 300;
+        }
+
+        /* Paused indicator */
+        .paused-badge {
+            display: none;
+            margin-top: 8px;
+            background: rgba(255, 107, 53, 0.2);
+            border: 1px solid var(--sun-corona);
+            color: var(--sun-corona);
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .paused-badge.visible {
+            display: inline-block;
+        }
+
+        /* Collapsible panels */
+        .panel {
+            position: fixed;
+            background: var(--panel-bg);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--panel-border);
+            border-radius: 20px;
+            z-index: 100;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .panel-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            cursor: pointer;
+            padding: 20px 24px;
+            border-bottom: 1px solid transparent;
+            transition: border-color 0.3s ease;
+        }
+
+        .panel.expanded .panel-header {
+            border-bottom-color: var(--panel-border);
+        }
+
+        .panel-title {
+            font-family: 'Fredoka', sans-serif;
+            font-size: 1.1rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .panel-title .icon {
+            font-size: 1.4rem;
+        }
+
+        .panel-toggle {
+            width: 32px;
+            height: 32px;
+            background: rgba(255, 255, 255, 0.1);
+            border: none;
+            border-radius: 8px;
+            color: var(--text-light);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            font-size: 1.2rem;
+        }
+
+        .panel-toggle:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .panel-toggle svg {
+            transition: transform 0.3s ease;
+        }
+
+        .panel.collapsed .panel-toggle svg {
+            transform: rotate(180deg);
+        }
+
+        .panel-content {
+            padding: 0 24px 24px;
+            max-height: 60vh;
+            overflow-y: auto;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .panel-content::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .panel-content::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 3px;
+        }
+
+        .panel-content::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 3px;
+        }
+
+        .panel-content::-webkit-scrollbar-thumb:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        .panel.collapsed .panel-content {
+            max-height: 0;
+            padding-bottom: 0;
+            opacity: 0;
+        }
+
+        .panel.expanded .panel-content {
+            opacity: 1;
+        }
+
+        /* Info panel */
+        .info-panel {
+            bottom: 40px;
+            left: 40px;
+            width: 400px;
+        }
+
+        .info-panel.collapsed {
+            width: auto;
+        }
+
+        .info-panel p {
+            font-size: 0.95rem;
+            line-height: 1.7;
+            color: var(--text-muted);
+            margin-bottom: 14px;
+        }
+
+        .info-panel p:last-child {
+            margin-bottom: 0;
+        }
+
+        .highlight {
+            color: var(--accent-mint);
+            font-weight: 500;
+        }
+
+        .highlight-warm {
+            color: var(--summer-warm);
+            font-weight: 500;
+        }
+
+        /* Angle explanation */
+        .angle-explainer {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            padding: 16px;
+            margin: 16px 0;
+            display: flex;
+            gap: 16px;
+            align-items: center;
+        }
+
+        .angle-diagram {
+            flex-shrink: 0;
+            width: 100px;
+            height: 80px;
+            position: relative;
+        }
+
+        .angle-diagram .surface {
+            position: absolute;
+            bottom: 10px;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: #4a5568;
+            border-radius: 2px;
+        }
+
+        .angle-diagram .beam {
+            position: absolute;
+            width: 4px;
+            height: 50px;
+            border-radius: 2px;
+        }
+
+        .angle-diagram .beam-direct {
+            background: linear-gradient(to bottom, var(--summer-warm), rgba(255, 159, 67, 0.3));
+            bottom: 14px;
+            left: 25px;
+            transform-origin: bottom center;
+        }
+
+        .angle-diagram .beam-angled {
+            background: linear-gradient(to bottom, var(--winter-cool), rgba(116, 185, 255, 0.3));
+            bottom: 14px;
+            right: 20px;
+            transform: rotate(40deg);
+            transform-origin: bottom center;
+        }
+
+        .angle-diagram .spread-direct {
+            position: absolute;
+            bottom: 6px;
+            left: 20px;
+            width: 14px;
+            height: 3px;
+            background: var(--summer-warm);
+            border-radius: 2px;
+        }
+
+        .angle-diagram .spread-angled {
+            position: absolute;
+            bottom: 6px;
+            right: 8px;
+            width: 30px;
+            height: 3px;
+            background: var(--winter-cool);
+            border-radius: 2px;
+        }
+
+        .angle-explainer-text {
+            font-size: 0.85rem !important;
+            margin-bottom: 0 !important;
+        }
+
+        /* Fun fact box */
+        .fun-fact {
+            background: linear-gradient(135deg, rgba(0, 210, 211, 0.15), rgba(255, 179, 71, 0.1));
+            border-left: 3px solid var(--accent-mint);
+            padding: 14px;
+            border-radius: 0 12px 12px 0;
+            margin-top: 16px;
+        }
+
+        .fun-fact-label {
+            font-family: 'Fredoka', sans-serif;
+            font-size: 0.7rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: var(--accent-mint);
+            margin-bottom: 6px;
+        }
+
+        .fun-fact p {
+            font-size: 0.9rem !important;
+            margin-bottom: 0 !important;
+        }
+
+        /* Flashlight effect section in info panel */
+        .flashlight-section {
+            margin-top: 16px;
+            padding-top: 16px;
+            border-top: 1px solid var(--panel-border);
+            display: none;
+        }
+
+        .flashlight-section.visible {
+            display: block;
+        }
+
+        .flashlight-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            cursor: pointer;
+            margin-bottom: 8px;
+        }
+
+        .flashlight-title {
+            font-family: 'Fredoka', sans-serif;
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: var(--sun-glow);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .flashlight-toggle-icon {
+            font-size: 0.8rem;
+            transition: transform 0.3s ease;
+        }
+
+        .flashlight-section.collapsed .flashlight-toggle-icon {
+            transform: rotate(-90deg);
+        }
+
+        .flashlight-body {
+            overflow: hidden;
+            max-height: 200px;
+            transition: all 0.3s ease;
+        }
+
+        .flashlight-section.collapsed .flashlight-body {
+            max-height: 0;
+        }
+
+        .flashlight-body p {
+            font-size: 0.85rem !important;
+            margin-bottom: 10px !important;
+        }
+
+        .flashlight-legend {
+            display: flex;
+            gap: 16px;
+            padding: 10px 12px;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 8px;
+            margin-top: 8px;
+        }
+
+        .flashlight-legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+
+        .flashlight-legend-shape {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .flashlight-legend-shape.direct {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: var(--sun-glow);
+            box-shadow: 0 0 6px var(--sun-glow);
+        }
+
+        .flashlight-legend-shape.spread {
+            width: 18px;
+            height: 11px;
+            border-radius: 50%;
+            background: rgba(116, 185, 255, 0.5);
+            border: 2px solid var(--winter-cool);
+        }
+
+        /* Controls panel */
+        .controls-panel {
+            bottom: 40px;
+            right: 40px;
+            width: 280px;
+        }
+
+        .controls-panel.collapsed {
+            width: auto;
+        }
+
+        /* Playback controls */
+        .playback-controls {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+
+        .playback-btn {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 12px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--panel-border);
+            border-radius: 12px;
+            color: var(--text-light);
+            font-family: 'Fredoka', sans-serif;
+            font-size: 0.9rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .playback-btn:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .playback-btn.active {
+            background: rgba(0, 210, 211, 0.2);
+            border-color: var(--accent-mint);
+        }
+
+        .playback-btn svg {
+            width: 18px;
+            height: 18px;
+        }
+
+        /* Toggle switches */
+        .toggle-group {
+            margin-bottom: 16px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid var(--panel-border);
+        }
+
+        .toggle-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 8px 0;
+        }
+
+        .toggle-label {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+        }
+
+        .toggle-switch {
+            position: relative;
+            width: 44px;
+            height: 24px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            cursor: pointer;
+            transition: background 0.3s ease;
+        }
+
+        .toggle-switch.active {
+            background: var(--accent-mint);
+        }
+
+        .toggle-switch::after {
+            content: '';
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            width: 20px;
+            height: 20px;
+            background: white;
+            border-radius: 50%;
+            transition: transform 0.3s ease;
+        }
+
+        .toggle-switch.active::after {
+            transform: translateX(20px);
+        }
+
+        .season-buttons {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+        }
+
+        .season-btn {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--panel-border);
+            border-radius: 12px;
+            padding: 12px 16px;
+            font-family: 'Fredoka', sans-serif;
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: var(--text-light);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .season-btn:hover {
+            background: rgba(255, 255, 255, 0.1);
+            transform: translateY(-2px);
+        }
+
+        .season-btn.active {
+            border-color: var(--accent-mint);
+            background: rgba(0, 210, 211, 0.2);
+        }
+
+        .season-btn .emoji {
+            font-size: 1.2rem;
+        }
+
+        /* Speed control */
+        .speed-control {
+            margin-top: 16px;
+            padding-top: 16px;
+            border-top: 1px solid var(--panel-border);
+        }
+
+        .speed-label {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .speed-slider {
+            width: 100%;
+            height: 6px;
+            -webkit-appearance: none;
+            appearance: none;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 3px;
+            outline: none;
+        }
+
+        .speed-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 18px;
+            height: 18px;
+            background: var(--accent-mint);
+            border-radius: 50%;
+            cursor: pointer;
+            box-shadow: 0 0 10px rgba(0, 210, 211, 0.5);
+        }
+
+        /* Day counter */
+        .day-counter {
+            margin-top: 16px;
+            padding-top: 16px;
+            border-top: 1px solid var(--panel-border);
+            text-align: center;
+        }
+
+        .day-counter-label {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 4px;
+        }
+
+        .day-counter-value {
+            font-family: 'Fredoka', sans-serif;
+            font-size: 1.4rem;
+            font-weight: 600;
+            color: var(--accent-mint);
+        }
+
+        /* Tilt indicator - compact version */
+        .tilt-indicator {
+            position: fixed;
+            right: 30px;
+            top: 50%;
+            transform: translateY(-50%);
+            z-index: 100;
+            text-align: center;
+        }
+
+        .tilt-visual {
+            width: 50px;
+            height: 50px;
+            border: 2px solid var(--accent-mint);
+            border-radius: 50%;
+            position: relative;
+            margin: 0 auto 8px;
+            background: rgba(0, 210, 211, 0.1);
+        }
+
+        .tilt-axis {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 2px;
+            height: 44px;
+            background: linear-gradient(to bottom, var(--winter-cool), var(--summer-warm));
+            transform-origin: center center;
+            transform: translate(-50%, -50%) rotate(23.5deg);
+            border-radius: 2px;
+        }
+
+        .tilt-axis::before {
+            content: 'N';
+            position: absolute;
+            top: -6px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-family: 'Fredoka', sans-serif;
+            font-size: 0.55rem;
+            font-weight: 600;
+            color: var(--winter-cool);
+        }
+
+        .tilt-axis::after {
+            content: 'S';
+            position: absolute;
+            bottom: -6px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-family: 'Fredoka', sans-serif;
+            font-size: 0.55rem;
+            font-weight: 600;
+            color: var(--summer-warm);
+        }
+
+        .tilt-degrees {
+            font-family: 'Fredoka', sans-serif;
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--accent-mint);
+        }
+
+        .tilt-label {
+            font-size: 0.65rem;
+            color: var(--text-muted);
+        }
+
+        /* Ray explanation overlay */
+        .ray-explanation {
+            position: fixed;
+            bottom: 150px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--panel-bg);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--panel-border);
+            border-radius: 16px;
+            padding: 0;
+            z-index: 100;
+            text-align: center;
+            max-width: 520px;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.4s ease;
+            overflow: hidden;
+        }
+
+        .ray-explanation.visible {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .ray-explanation-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 14px 20px;
+            cursor: pointer;
+            border-bottom: 1px solid transparent;
+            transition: border-color 0.3s ease;
+        }
+
+        .ray-explanation.expanded .ray-explanation-header {
+            border-bottom-color: var(--panel-border);
+        }
+
+        .ray-explanation h3 {
+            font-family: 'Fredoka', sans-serif;
+            font-size: 1rem;
+            font-weight: 600;
+            margin: 0;
+            color: var(--sun-glow);
+        }
+
+        .ray-explanation-toggle {
+            width: 28px;
+            height: 28px;
+            background: rgba(255, 255, 255, 0.1);
+            border: none;
+            border-radius: 6px;
+            color: var(--text-light);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+
+        .ray-explanation-toggle:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .ray-explanation-toggle svg {
+            transition: transform 0.3s ease;
+        }
+
+        .ray-explanation.collapsed .ray-explanation-toggle svg {
+            transform: rotate(180deg);
+        }
+
+        .ray-explanation-body {
+            padding: 0 20px 16px;
+            max-height: 200px;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .ray-explanation.collapsed .ray-explanation-body {
+            max-height: 0;
+            padding-bottom: 0;
+            opacity: 0;
+        }
+
+        .ray-explanation p {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            line-height: 1.5;
+            margin-bottom: 12px;
+        }
+
+        .ray-legend {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            padding: 10px 20px 14px;
+            background: rgba(0, 0, 0, 0.2);
+            border-top: 1px solid var(--panel-border);
+        }
+
+        .ray-legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        .ray-legend-shape {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .ray-legend-shape.direct {
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            background: var(--sun-glow);
+            box-shadow: 0 0 8px var(--sun-glow);
+        }
+
+        .ray-legend-shape.spread {
+            width: 22px;
+            height: 14px;
+            border-radius: 50%;
+            background: rgba(116, 185, 255, 0.5);
+            border: 2px solid var(--winter-cool);
+        }
+
+        /* Loading screen */
+        .loading-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--space-deep);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            transition: opacity 0.8s ease, visibility 0.8s ease;
+        }
+
+        .loading-screen.hidden {
+            opacity: 0;
+            visibility: hidden;
+        }
+
+        .loading-sun {
+            width: 100px;
+            height: 100px;
+            background: radial-gradient(circle, var(--sun-core), var(--sun-glow), var(--sun-corona));
+            border-radius: 50%;
+            animation: loading-pulse 1.5s ease-in-out infinite;
+            box-shadow: 0 0 60px var(--sun-glow), 0 0 120px rgba(255, 179, 71, 0.3);
+        }
+
+        @keyframes loading-pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        .loading-text {
+            margin-top: 30px;
+            font-family: 'Fredoka', sans-serif;
+            font-size: 1.2rem;
+            color: var(--text-muted);
+            animation: fade-dots 1.5s ease-in-out infinite;
+        }
+
+        @keyframes fade-dots {
+            0%, 100% { opacity: 0.5; }
+            50% { opacity: 1; }
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 1200px) {
+            .info-panel {
+                width: 340px;
+            }
+
+            .tilt-indicator {
+                display: none;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .header {
+                padding: 16px 20px;
+            }
+
+            .logo-text {
+                font-size: 1.2rem;
+            }
+
+            .nav-hint {
+                display: none;
+            }
+
+            .info-panel {
+                left: 20px;
+                right: 20px;
+                width: auto;
+                bottom: 20px;
+            }
+
+            .controls-panel {
+                right: 20px;
+                width: auto;
+                left: 20px;
+                bottom: auto;
+                top: 180px;
+            }
+
+            .season-indicator {
+                top: 90px;
+            }
+
+            .current-season {
+                font-size: 1.6rem;
+            }
+
+            .ray-explanation {
+                left: 20px;
+                right: 20px;
+                transform: none;
+                bottom: auto;
+                top: 50%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Loading screen -->
+    <div class="loading-screen" id="loading">
+        <div class="loading-sun"></div>
+        <div class="loading-text">Launching into space...</div>
+    </div>
+
+    <!-- Stars background -->
+    <div class="stars" id="stars"></div>
+
+    <!-- Three.js canvas -->
+    <div id="canvas-container"></div>
+
+    <!-- Header -->
+    <header class="header">
+        <div class="logo">
+            <div class="logo-icon">☀️</div>
+            <span class="logo-text">Earth & Sun Explorer</span>
+        </div>
+        <div class="nav-hint">
+            <span>Drag to orbit</span>
+            <kbd>Scroll</kbd>
+            <span>to zoom</span>
+        </div>
+    </header>
+
+    <!-- Season indicator -->
+    <div class="season-indicator">
+        <div class="current-season summer" id="season-name">SUMMER</div>
+        <div class="hemisphere-label">Northern Hemisphere</div>
+        <div class="paused-badge" id="paused-badge">Paused</div>
+    </div>
+
+    <!-- Tilt indicator -->
+    <div class="tilt-indicator">
+        <div class="tilt-visual">
+            <div class="tilt-axis"></div>
+        </div>
+        <div class="tilt-degrees">23.5°</div>
+        <div class="tilt-label">Earth's Tilt</div>
+    </div>
+
+    <!-- Info panel (collapsible) -->
+    <div class="panel info-panel expanded" id="info-panel">
+        <div class="panel-header" onclick="togglePanel('info-panel')">
+            <div class="panel-title">
+                <span class="icon">🌍</span>
+                Why Do We Have Seasons?
+            </div>
+            <button class="panel-toggle">
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                    <path d="M4 6L8 10L12 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                </svg>
+            </button>
+        </div>
+        <div class="panel-content">
+            <p>
+                Seasons <strong>aren't</strong> caused by how close Earth is to the Sun!
+                The secret is <span class="highlight">Earth's 23.5° tilt</span>.
+            </p>
+            <p>
+                As Earth orbits, different hemispheres tilt toward the Sun.
+                When the North tilts sunward = <span class="highlight-warm">Northern summer</span>
+                (and Southern winter). Six months later, it flips!
+            </p>
+
+            <div class="angle-explainer">
+                <div class="angle-diagram">
+                    <div class="beam beam-direct"></div>
+                    <div class="beam beam-angled"></div>
+                    <div class="surface"></div>
+                    <div class="spread-direct"></div>
+                    <div class="spread-angled"></div>
+                </div>
+                <p class="angle-explainer-text">
+                    <span class="highlight-warm">Direct sunlight</span> concentrates energy in a small area = hot!
+                    <span class="highlight">Angled sunlight</span> spreads the same energy over more area = cooler.
+                    It's like a flashlight: shine it straight down vs. at an angle.
+                </p>
+            </div>
+
+            <div class="fun-fact">
+                <div class="fun-fact-label">🤯 Mind-blowing</div>
+                <p>
+                    Earth is actually <span class="highlight">3 million miles CLOSER</span> to the Sun
+                    in Northern winter! But 3 million out of 93 million is tiny (3%).
+                    The <span class="highlight-warm">angle</span> of sunlight matters far more than distance.
+                </p>
+            </div>
+
+            <!-- Flashlight effect section - visible when rays are shown -->
+            <div class="flashlight-section" id="flashlight-section">
+                <div class="flashlight-header" onclick="toggleFlashlightSection()">
+                    <div class="flashlight-title">
+                        <span>☀️</span> 3D Ray Visualization
+                    </div>
+                    <span class="flashlight-toggle-icon">▼</span>
+                </div>
+                <div class="flashlight-body">
+                    <p>
+                        Toggle <strong>"Show Sun Rays"</strong> in Controls to see sunlight beams and how they hit Earth's surface differently based on the tilt.
+                    </p>
+                </div>
+                <div class="flashlight-legend">
+                    <div class="flashlight-legend-item">
+                        <div class="flashlight-legend-shape direct"></div>
+                        <span>Direct (hot)</span>
+                    </div>
+                    <div class="flashlight-legend-item">
+                        <div class="flashlight-legend-shape spread"></div>
+                        <span>Angled (cool)</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Controls panel (collapsible) -->
+    <div class="panel controls-panel expanded" id="controls-panel">
+        <div class="panel-header" onclick="togglePanel('controls-panel')">
+            <div class="panel-title">
+                <span class="icon">🎮</span>
+                Controls
+            </div>
+            <button class="panel-toggle">
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                    <path d="M4 6L8 10L12 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                </svg>
+            </button>
+        </div>
+        <div class="panel-content">
+            <!-- Playback controls -->
+            <div class="playback-controls">
+                <button class="playback-btn active" id="play-btn" onclick="togglePause()">
+                    <svg viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M8 5v14l11-7z"/>
+                    </svg>
+                    Play
+                </button>
+                <button class="playback-btn" id="pause-btn" onclick="togglePause()">
+                    <svg viewBox="0 0 24 24" fill="currentColor">
+                        <rect x="6" y="4" width="4" height="16"/>
+                        <rect x="14" y="4" width="4" height="16"/>
+                    </svg>
+                    Pause
+                </button>
+            </div>
+
+            <!-- Toggle switches -->
+            <div class="toggle-group">
+                <div class="toggle-row">
+                    <span class="toggle-label">Show Sun Rays</span>
+                    <div class="toggle-switch" id="rays-toggle" onclick="toggleRays()"></div>
+                </div>
+                <div class="toggle-row">
+                    <span class="toggle-label">Focus on Earth</span>
+                    <div class="toggle-switch" id="focus-toggle" onclick="toggleFocusEarth()"></div>
+                </div>
+            </div>
+
+            <div class="season-buttons">
+                <button class="season-btn active" data-season="summer" data-angle="0">
+                    <span class="emoji">☀️</span> Summer
+                </button>
+                <button class="season-btn" data-season="autumn" data-angle="90">
+                    <span class="emoji">🍂</span> Autumn
+                </button>
+                <button class="season-btn" data-season="winter" data-angle="180">
+                    <span class="emoji">❄️</span> Winter
+                </button>
+                <button class="season-btn" data-season="spring" data-angle="270">
+                    <span class="emoji">🌸</span> Spring
+                </button>
+            </div>
+
+            <div class="speed-control">
+                <div class="speed-label">
+                    <span>Orbit Speed</span>
+                    <span id="speed-value">1x</span>
+                </div>
+                <input type="range" class="speed-slider" id="speed-slider" min="0" max="5" step="0.5" value="1">
+            </div>
+
+            <div class="day-counter">
+                <div class="day-counter-label">Earth Days Elapsed</div>
+                <div class="day-counter-value" id="day-counter">0</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Three.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+
+    <script>
+        // Panel toggle function
+        function togglePanel(panelId) {
+            const panel = document.getElementById(panelId);
+            panel.classList.toggle('collapsed');
+            panel.classList.toggle('expanded');
+        }
+
+        // Generate stars
+        function generateStars() {
+            const starsContainer = document.getElementById('stars');
+            const starCount = 200;
+
+            for (let i = 0; i < starCount; i++) {
+                const star = document.createElement('div');
+                star.className = 'star';
+                star.style.left = Math.random() * 100 + '%';
+                star.style.top = Math.random() * 100 + '%';
+                star.style.width = star.style.height = (Math.random() * 2 + 1) + 'px';
+                star.style.animationDelay = Math.random() * 3 + 's';
+                star.style.animationDuration = (Math.random() * 2 + 2) + 's';
+                starsContainer.appendChild(star);
+            }
+        }
+        generateStars();
+
+        // Three.js setup
+        let scene, camera, renderer, controls;
+        let sun, earth, earthGroup, earthTiltGroup;
+        let sunRaysGroup, impactMarkersGroup;
+        let orbitSpeed = 0.002;
+        let orbitAngle = 0;
+        let earthDayRotation = 0;
+        let targetOrbitAngle = null;
+        let dayCount = 0;
+        let isPaused = false;
+        let showRays = false;
+        let focusOnEarth = false;
+        let defaultCameraPosition = new THREE.Vector3(0, 35, 50);
+        let targetCameraPosition = null;
+        let targetCameraLookAt = null;
+
+        const EARTH_TILT = 23.5 * Math.PI / 180;
+        const ORBIT_RADIUS = 30;
+        const DAYS_PER_YEAR = 365;
+        const EARTH_RADIUS = 2;
+
+        function init() {
+            // Scene
+            scene = new THREE.Scene();
+
+            // Camera
+            camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 1000);
+            camera.position.copy(defaultCameraPosition);
+
+            // Renderer
+            renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+            renderer.toneMapping = THREE.ACESFilmicToneMapping;
+            renderer.toneMappingExposure = 1.2;
+            document.getElementById('canvas-container').appendChild(renderer.domElement);
+
+            // Controls
+            controls = new THREE.OrbitControls(camera, renderer.domElement);
+            controls.enableDamping = true;
+            controls.dampingFactor = 0.05;
+            controls.minDistance = 5;
+            controls.maxDistance = 100;
+            controls.target.set(0, 0, 0);
+
+            // Create celestial bodies
+            createSun();
+            createEarth();
+            createOrbitPath();
+            createLighting();
+            createSunRays();
+
+            // Event listeners
+            window.addEventListener('resize', onWindowResize);
+
+            // Season buttons
+            document.querySelectorAll('.season-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    const angle = parseInt(btn.dataset.angle);
+                    targetOrbitAngle = angle * Math.PI / 180;
+
+                    document.querySelectorAll('.season-btn').forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                });
+            });
+
+            // Speed slider
+            const speedSlider = document.getElementById('speed-slider');
+            speedSlider.addEventListener('input', (e) => {
+                orbitSpeed = e.target.value * 0.002;
+                document.getElementById('speed-value').textContent = e.target.value + 'x';
+            });
+
+            // Hide loading screen
+            setTimeout(() => {
+                document.getElementById('loading').classList.add('hidden');
+            }, 1500);
+
+            animate();
+        }
+
+        function togglePause() {
+            isPaused = !isPaused;
+            document.getElementById('play-btn').classList.toggle('active', !isPaused);
+            document.getElementById('pause-btn').classList.toggle('active', isPaused);
+            document.getElementById('paused-badge').classList.toggle('visible', isPaused);
+        }
+
+        function toggleRays() {
+            showRays = !showRays;
+            document.getElementById('rays-toggle').classList.toggle('active', showRays);
+            document.getElementById('flashlight-section').classList.toggle('visible', showRays);
+            sunRaysGroup.visible = showRays;
+            impactMarkersGroup.visible = showRays;
+        }
+
+        function toggleFlashlightSection() {
+            const section = document.getElementById('flashlight-section');
+            section.classList.toggle('collapsed');
+        }
+
+        function toggleFocusEarth() {
+            focusOnEarth = !focusOnEarth;
+            document.getElementById('focus-toggle').classList.toggle('active', focusOnEarth);
+
+            if (focusOnEarth) {
+                // Will be updated in animate loop
+                controls.minDistance = 4;
+            } else {
+                targetCameraPosition = defaultCameraPosition.clone();
+                targetCameraLookAt = new THREE.Vector3(0, 0, 0);
+                controls.minDistance = 5;
+            }
+        }
+
+        function createSun() {
+            const sunGeometry = new THREE.SphereGeometry(5, 64, 64);
+            const sunMaterial = new THREE.MeshBasicMaterial({ color: 0xffff80 });
+            sun = new THREE.Mesh(sunGeometry, sunMaterial);
+            scene.add(sun);
+
+            // Sun glow layers
+            const glowColors = [
+                { color: 0xffdd44, scale: 1.2, opacity: 0.4 },
+                { color: 0xffaa22, scale: 1.5, opacity: 0.2 },
+                { color: 0xff6600, scale: 2.0, opacity: 0.1 },
+                { color: 0xff4400, scale: 2.8, opacity: 0.05 },
+            ];
+
+            glowColors.forEach(glow => {
+                const glowGeometry = new THREE.SphereGeometry(5 * glow.scale, 32, 32);
+                const glowMaterial = new THREE.MeshBasicMaterial({
+                    color: glow.color,
+                    transparent: true,
+                    opacity: glow.opacity,
+                    side: THREE.BackSide,
+                });
+                const glowMesh = new THREE.Mesh(glowGeometry, glowMaterial);
+                sun.add(glowMesh);
+            });
+
+            // Corona particles
+            const coronaGeometry = new THREE.BufferGeometry();
+            const coronaCount = 2000;
+            const coronaPositions = new Float32Array(coronaCount * 3);
+
+            for (let i = 0; i < coronaCount; i++) {
+                const radius = 6 + Math.random() * 8;
+                const theta = Math.random() * Math.PI * 2;
+                const phi = Math.acos(2 * Math.random() - 1);
+
+                coronaPositions[i * 3] = radius * Math.sin(phi) * Math.cos(theta);
+                coronaPositions[i * 3 + 1] = radius * Math.sin(phi) * Math.sin(theta);
+                coronaPositions[i * 3 + 2] = radius * Math.cos(phi);
+            }
+
+            coronaGeometry.setAttribute('position', new THREE.BufferAttribute(coronaPositions, 3));
+
+            const coronaMaterial = new THREE.PointsMaterial({
+                color: 0xffaa00,
+                size: 0.15,
+                transparent: true,
+                opacity: 0.6,
+                blending: THREE.AdditiveBlending,
+            });
+
+            const corona = new THREE.Points(coronaGeometry, coronaMaterial);
+            sun.add(corona);
+        }
+
+        function createEarth() {
+            earthGroup = new THREE.Group();
+            scene.add(earthGroup);
+
+            earthTiltGroup = new THREE.Group();
+            earthTiltGroup.rotation.z = EARTH_TILT;
+            earthGroup.add(earthTiltGroup);
+
+            const earthGeometry = new THREE.SphereGeometry(EARTH_RADIUS, 64, 64);
+
+            // Create canvas texture for Earth
+            const canvas = document.createElement('canvas');
+            canvas.width = 512;
+            canvas.height = 256;
+            const ctx = canvas.getContext('2d');
+
+            // Ocean base
+            const oceanGradient = ctx.createLinearGradient(0, 0, 0, 256);
+            oceanGradient.addColorStop(0, '#1a4b7c');
+            oceanGradient.addColorStop(0.3, '#2563a8');
+            oceanGradient.addColorStop(0.7, '#2563a8');
+            oceanGradient.addColorStop(1, '#1a4b7c');
+            ctx.fillStyle = oceanGradient;
+            ctx.fillRect(0, 0, 512, 256);
+
+            // Continents
+            ctx.fillStyle = '#3d8b40';
+            ctx.beginPath(); ctx.ellipse(100, 80, 60, 40, 0, 0, Math.PI * 2); ctx.fill();
+            ctx.beginPath(); ctx.ellipse(130, 170, 30, 50, 0.3, 0, Math.PI * 2); ctx.fill();
+            ctx.beginPath(); ctx.ellipse(270, 90, 30, 25, 0, 0, Math.PI * 2); ctx.fill();
+            ctx.beginPath(); ctx.ellipse(280, 150, 35, 45, 0, 0, Math.PI * 2); ctx.fill();
+            ctx.beginPath(); ctx.ellipse(350, 80, 70, 45, 0, 0, Math.PI * 2); ctx.fill();
+            ctx.beginPath(); ctx.ellipse(420, 180, 30, 20, 0, 0, Math.PI * 2); ctx.fill();
+
+            // Ice caps
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, 512, 25);
+            ctx.fillRect(0, 231, 512, 25);
+
+            const earthTexture = new THREE.CanvasTexture(canvas);
+            const earthMaterial = new THREE.MeshStandardMaterial({
+                map: earthTexture,
+                roughness: 0.8,
+                metalness: 0.1,
+            });
+
+            earth = new THREE.Mesh(earthGeometry, earthMaterial);
+            earthTiltGroup.add(earth);
+
+            // Atmosphere
+            const atmosphereGeometry = new THREE.SphereGeometry(2.15, 64, 64);
+            const atmosphereMaterial = new THREE.MeshBasicMaterial({
+                color: 0x88ccff,
+                transparent: true,
+                opacity: 0.15,
+                side: THREE.BackSide,
+            });
+            const atmosphere = new THREE.Mesh(atmosphereGeometry, atmosphereMaterial);
+            earth.add(atmosphere);
+
+            // Axis line
+            const axisGeometry = new THREE.CylinderGeometry(0.05, 0.05, 6, 8);
+            const axisMaterial = new THREE.MeshBasicMaterial({
+                color: 0x00d2d3,
+                transparent: true,
+                opacity: 0.8,
+            });
+            const axis = new THREE.Mesh(axisGeometry, axisMaterial);
+            earth.add(axis);
+
+            // Equator line - helps visualize the tilt
+            const equatorGeometry = new THREE.TorusGeometry(EARTH_RADIUS + 0.02, 0.03, 8, 64);
+            const equatorMaterial = new THREE.MeshBasicMaterial({
+                color: 0xffdd44,
+                transparent: true,
+                opacity: 0.8,
+            });
+            const equator = new THREE.Mesh(equatorGeometry, equatorMaterial);
+            equator.rotation.x = Math.PI / 2; // Rotate to lie flat around Earth's middle
+            earth.add(equator);
+
+            // Pole markers
+            const poleGeometry = new THREE.SphereGeometry(0.2, 16, 16);
+            const northPole = new THREE.Mesh(poleGeometry, new THREE.MeshBasicMaterial({ color: 0x74b9ff }));
+            northPole.position.y = 3;
+            earth.add(northPole);
+
+            const southPole = new THREE.Mesh(poleGeometry, new THREE.MeshBasicMaterial({ color: 0xff9f43 }));
+            southPole.position.y = -3;
+            earth.add(southPole);
+
+            earthGroup.position.x = ORBIT_RADIUS;
+        }
+
+        function createSunRays() {
+            sunRaysGroup = new THREE.Group();
+            sunRaysGroup.visible = false;
+            scene.add(sunRaysGroup);
+
+            impactMarkersGroup = new THREE.Group();
+            impactMarkersGroup.visible = false;
+            scene.add(impactMarkersGroup);
+
+            // We'll create rays dynamically in updateSunRays()
+        }
+
+        function updateSunRays() {
+            // Clear existing rays
+            while (sunRaysGroup.children.length > 0) {
+                sunRaysGroup.remove(sunRaysGroup.children[0]);
+            }
+            while (impactMarkersGroup.children.length > 0) {
+                impactMarkersGroup.remove(impactMarkersGroup.children[0]);
+            }
+
+            if (!showRays) return;
+
+            const earthPos = earthGroup.position.clone();
+            const sunPos = new THREE.Vector3(0, 0, 0);
+            const dirToEarth = earthPos.clone().sub(sunPos).normalize();
+
+            // Create parallel rays at different vertical offsets
+            // All rays are the same sunlight color - the difference is HOW they hit Earth
+            const sunlightColor = 0xffcc55; // Golden sunlight
+            const rayOffsets = [
+                { y: 1.5 },
+                { y: 0.75 },
+                { y: 0 },
+                { y: -0.75 },
+                { y: -1.5 },
+            ];
+
+            rayOffsets.forEach((rayData, index) => {
+                // Calculate ray start point (from sun's surface)
+                const perpDir = new THREE.Vector3(0, 1, 0);
+                const rayStart = sunPos.clone()
+                    .add(dirToEarth.clone().multiplyScalar(6)) // Start from sun's edge
+                    .add(perpDir.clone().multiplyScalar(rayData.y));
+
+                // Ray end point (toward Earth, parallel to sun-earth line)
+                const rayEnd = rayStart.clone().add(dirToEarth.clone().multiplyScalar(ORBIT_RADIUS - 4));
+
+                // Create the ray line
+                const rayGeometry = new THREE.BufferGeometry().setFromPoints([rayStart, rayEnd]);
+                const rayMaterial = new THREE.LineBasicMaterial({
+                    color: sunlightColor,
+                    transparent: true,
+                    opacity: 0.8,
+                    linewidth: 2,
+                });
+                const ray = new THREE.Line(rayGeometry, rayMaterial);
+                sunRaysGroup.add(ray);
+
+                // Add a cylinder for more visible rays
+                const rayLength = rayStart.distanceTo(rayEnd);
+                const rayMidpoint = rayStart.clone().add(rayEnd).multiplyScalar(0.5);
+                const cylGeometry = new THREE.CylinderGeometry(0.08, 0.08, rayLength, 8);
+                const cylMaterial = new THREE.MeshBasicMaterial({
+                    color: sunlightColor,
+                    transparent: true,
+                    opacity: 0.5,
+                });
+                const cylinder = new THREE.Mesh(cylGeometry, cylMaterial);
+                cylinder.position.copy(rayMidpoint);
+                // Rotate cylinder to align with ray direction
+                cylinder.quaternion.setFromUnitVectors(
+                    new THREE.Vector3(0, 1, 0),
+                    dirToEarth
+                );
+                sunRaysGroup.add(cylinder);
+            });
+
+            // Create impact markers on Earth's surface
+            // These show where the rays would hit and how spread out they are
+            const earthWorldPos = new THREE.Vector3();
+            earthGroup.getWorldPosition(earthWorldPos);
+
+            // Get the Earth's tilt rotation matrix
+            const tiltMatrix = new THREE.Matrix4();
+            earthTiltGroup.updateMatrixWorld();
+
+            // Create markers showing light concentration at different latitudes
+            // Both markers use sun colors - the difference is SIZE (concentrated vs spread)
+
+            // Direction calculations
+            const sunDir = earthWorldPos.clone().negate().normalize(); // Points from Earth toward Sun
+            const northDir = new THREE.Vector3(0, 1, 0).applyMatrix4(
+                new THREE.Matrix4().extractRotation(earthTiltGroup.matrixWorld)
+            );
+
+            // Check which hemisphere is tilted toward the sun
+            // Dot product > 0 means north is toward sun (NH summer)
+            // Dot product < 0 means north is away from sun (NH winter, so south gets direct light)
+            const tiltTowardSun = northDir.dot(sunDir);
+            const tiltDirection = Math.sign(tiltTowardSun) || 1; // Which way to offset for direct light
+
+            // Direct light marker (small, bright) - where tilted hemisphere faces sun
+            const directMarkerGeom = new THREE.CircleGeometry(0.25, 32);
+            const directMarkerMat = new THREE.MeshBasicMaterial({
+                color: 0xffcc44,
+                transparent: true,
+                opacity: 0.95,
+                side: THREE.DoubleSide,
+            });
+            const directMarker = new THREE.Mesh(directMarkerGeom, directMarkerMat);
+
+            // Place direct marker on the hemisphere tilted TOWARD the sun
+            const directPos = sunDir.clone().multiplyScalar(EARTH_RADIUS + 0.1);
+            directPos.add(northDir.clone().multiplyScalar(0.5 * tiltDirection));
+            directPos.normalize().multiplyScalar(EARTH_RADIUS + 0.1);
+            directMarker.position.copy(directPos);
+            directMarker.lookAt(directPos.clone().multiplyScalar(2));
+            impactMarkersGroup.add(directMarker);
+
+            // Spread light marker (larger, blue = cooler) - same energy over more area
+            const spreadMarkerGeom = new THREE.RingGeometry(0.35, 0.55, 32);
+            const spreadMarkerMat = new THREE.MeshBasicMaterial({
+                color: 0x74b9ff, // Blue to indicate cooler
+                transparent: true,
+                opacity: 0.7,
+                side: THREE.DoubleSide,
+            });
+            const spreadMarker = new THREE.Mesh(spreadMarkerGeom, spreadMarkerMat);
+
+            // Place spread marker on the hemisphere tilted AWAY from the sun
+            const spreadPos = sunDir.clone().multiplyScalar(EARTH_RADIUS + 0.1);
+            spreadPos.add(northDir.clone().multiplyScalar(-0.5 * tiltDirection));
+            spreadPos.normalize().multiplyScalar(EARTH_RADIUS + 0.1);
+            spreadMarker.position.copy(spreadPos);
+            spreadMarker.lookAt(spreadPos.clone().multiplyScalar(2));
+            // Stretch to show the spreading effect (same beam, larger footprint)
+            spreadMarker.scale.set(1, 1.6, 1);
+            impactMarkersGroup.add(spreadMarker);
+
+            // Position the markers group at Earth's position
+            impactMarkersGroup.position.copy(earthWorldPos);
+            impactMarkersGroup.quaternion.copy(earthTiltGroup.quaternion);
+        }
+
+        function createOrbitPath() {
+            const orbitGeometry = new THREE.BufferGeometry();
+            const orbitPoints = [];
+
+            for (let i = 0; i <= 360; i++) {
+                const angle = (i * Math.PI) / 180;
+                orbitPoints.push(
+                    Math.cos(angle) * ORBIT_RADIUS,
+                    0,
+                    Math.sin(angle) * ORBIT_RADIUS
+                );
+            }
+
+            orbitGeometry.setAttribute('position', new THREE.Float32BufferAttribute(orbitPoints, 3));
+
+            const orbitMaterial = new THREE.LineBasicMaterial({
+                color: 0x6677aa,
+                transparent: true,
+                opacity: 0.4,
+            });
+
+            const orbitLine = new THREE.Line(orbitGeometry, orbitMaterial);
+            scene.add(orbitLine);
+        }
+
+        function createLighting() {
+            const sunLight = new THREE.PointLight(0xffffff, 2, 200);
+            sunLight.position.set(0, 0, 0);
+            scene.add(sunLight);
+
+            const ambientLight = new THREE.AmbientLight(0x222244, 0.3);
+            scene.add(ambientLight);
+        }
+
+        function updateSeason() {
+            let normalizedAngle = orbitAngle % (Math.PI * 2);
+            if (normalizedAngle < 0) normalizedAngle += Math.PI * 2;
+
+            const seasonName = document.getElementById('season-name');
+
+            let season;
+            if (normalizedAngle < Math.PI / 4 || normalizedAngle >= 7 * Math.PI / 4) {
+                season = 'summer';
+            } else if (normalizedAngle < 3 * Math.PI / 4) {
+                season = 'autumn';
+            } else if (normalizedAngle < 5 * Math.PI / 4) {
+                season = 'winter';
+            } else {
+                season = 'spring';
+            }
+
+            seasonName.className = 'current-season ' + season;
+            seasonName.textContent = season.toUpperCase();
+
+            if (targetOrbitAngle === null) {
+                document.querySelectorAll('.season-btn').forEach(btn => {
+                    if (btn.dataset.season === season) {
+                        btn.classList.add('active');
+                    } else {
+                        btn.classList.remove('active');
+                    }
+                });
+            }
+        }
+
+        function onWindowResize() {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        }
+
+        function animate() {
+            requestAnimationFrame(animate);
+
+            // Handle camera focus on Earth
+            if (focusOnEarth) {
+                const earthPos = earthGroup.position.clone();
+                const sunPos = new THREE.Vector3(0, 0, 0);
+
+                // Calculate a position perpendicular to the Sun-Earth line
+                // This lets us see the sun, rays, and Earth from the side
+                const sunToEarth = earthPos.clone().sub(sunPos).normalize();
+                const perpendicular = new THREE.Vector3().crossVectors(sunToEarth, new THREE.Vector3(0, 1, 0)).normalize();
+
+                // Position camera on the ecliptic plane (orbital plane) to best see Earth's tilt
+                // This side view clearly shows which hemisphere tilts toward/away from sun
+                const midpoint = earthPos.clone().multiplyScalar(0.6); // Closer to Earth than sun
+                const targetPos = midpoint.clone()
+                    .add(perpendicular.clone().multiplyScalar(18)) // Move to the side
+                    .add(new THREE.Vector3(0, 1, 0)); // Slightly above ecliptic for depth perception
+
+                camera.position.lerp(targetPos, 0.02);
+                controls.target.lerp(midpoint, 0.02);
+            } else if (targetCameraPosition) {
+                camera.position.lerp(targetCameraPosition, 0.02);
+                if (targetCameraLookAt) {
+                    controls.target.lerp(targetCameraLookAt, 0.02);
+                }
+                if (camera.position.distanceTo(targetCameraPosition) < 0.1) {
+                    targetCameraPosition = null;
+                    targetCameraLookAt = null;
+                }
+            }
+
+            // Season jump transitions work even when paused
+            if (targetOrbitAngle !== null) {
+                let diff = targetOrbitAngle - orbitAngle;
+                if (diff > Math.PI) diff -= Math.PI * 2;
+                if (diff < -Math.PI) diff += Math.PI * 2;
+
+                if (Math.abs(diff) < 0.01) {
+                    orbitAngle = targetOrbitAngle;
+                    targetOrbitAngle = null;
+                } else {
+                    orbitAngle += diff * 0.05;
+                }
+
+                // Update Earth position during transition
+                earthGroup.position.x = Math.cos(orbitAngle) * ORBIT_RADIUS;
+                earthGroup.position.z = Math.sin(orbitAngle) * ORBIT_RADIUS;
+                updateSeason();
+            }
+
+            if (!isPaused) {
+                // Normal orbit animation
+                if (targetOrbitAngle === null) {
+                    orbitAngle += orbitSpeed;
+                }
+
+                // Update Earth position
+                earthGroup.position.x = Math.cos(orbitAngle) * ORBIT_RADIUS;
+                earthGroup.position.z = Math.sin(orbitAngle) * ORBIT_RADIUS;
+
+                // Earth rotation
+                const dailyRotationSpeed = orbitSpeed * DAYS_PER_YEAR;
+                earthDayRotation += dailyRotationSpeed;
+                earth.rotation.y = earthDayRotation;
+
+                // Day counter
+                dayCount = Math.floor((orbitAngle / (Math.PI * 2)) * DAYS_PER_YEAR) % DAYS_PER_YEAR;
+                if (dayCount < 0) dayCount += DAYS_PER_YEAR;
+                document.getElementById('day-counter').textContent = dayCount;
+
+                // Sun rotation
+                sun.rotation.y += 0.002;
+
+                // Corona animation
+                if (sun.children.length > 4) {
+                    const corona = sun.children[4];
+                    corona.rotation.y += 0.001;
+                    corona.rotation.x += 0.0005;
+                }
+
+                updateSeason();
+            }
+
+            // Update sun rays (even when paused, to keep them aligned)
+            updateSunRays();
+
+            controls.update();
+            renderer.render(scene, camera);
+        }
+
+        init();
+    </script>
+</body>
+</html>

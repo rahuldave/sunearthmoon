@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Day & Night | Earth's Rotation Explorer</title>
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --space-deep: #0a0a1a;
+            --space-purple: #1a1a3e;
+            --sun-core: #fff7e6;
+            --sun-glow: #ffb347;
+            --sun-corona: #ff6b35;
+            --earth-blue: #4a90d9;
+            --day-sky: #87ceeb;
+            --night-dark: #1a1a3e;
+            --accent-mint: #00d2d3;
+            --text-light: #f0f0f0;
+            --text-muted: #a0a0c0;
+            --panel-bg: rgba(20, 20, 50, 0.85);
+            --panel-border: rgba(255, 255, 255, 0.1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background: var(--space-deep);
+            color: var(--text-light);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Stars background */
+        .stars {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .star {
+            position: absolute;
+            background: white;
+            border-radius: 50%;
+            animation: twinkle 3s ease-in-out infinite;
+        }
+
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.3; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.2); }
+        }
+
+        /* Coming soon content */
+        .coming-soon {
+            position: relative;
+            z-index: 10;
+            text-align: center;
+            padding: 40px;
+        }
+
+        .back-link {
+            position: fixed;
+            top: 30px;
+            left: 30px;
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--text-muted);
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: color 0.3s ease;
+        }
+
+        .back-link:hover {
+            color: var(--accent-mint);
+        }
+
+        .back-link svg {
+            width: 20px;
+            height: 20px;
+        }
+
+        .icon-container {
+            width: 120px;
+            height: 120px;
+            margin: 0 auto 30px;
+            position: relative;
+        }
+
+        .earth-icon {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            background: linear-gradient(90deg,
+                var(--night-dark) 0%,
+                var(--night-dark) 45%,
+                var(--sun-glow) 50%,
+                var(--day-sky) 55%,
+                var(--day-sky) 100%);
+            animation: rotate-preview 8s linear infinite;
+            box-shadow: -30px 0 50px rgba(0, 0, 0, 0.6) inset,
+                        30px 0 40px rgba(255, 179, 71, 0.2);
+        }
+
+        @keyframes rotate-preview {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        h1 {
+            font-family: 'Fredoka', sans-serif;
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 16px;
+            background: linear-gradient(135deg, var(--accent-mint), var(--day-sky));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .subtitle {
+            font-size: 1.1rem;
+            color: var(--text-muted);
+            max-width: 500px;
+            line-height: 1.6;
+            margin-bottom: 30px;
+        }
+
+        .badge {
+            display: inline-block;
+            background: rgba(0, 210, 211, 0.2);
+            border: 1px solid var(--accent-mint);
+            color: var(--accent-mint);
+            padding: 8px 20px;
+            border-radius: 30px;
+            font-family: 'Fredoka', sans-serif;
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        .features-preview {
+            margin-top: 50px;
+            display: flex;
+            gap: 30px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .feature {
+            background: var(--panel-bg);
+            border: 1px solid var(--panel-border);
+            border-radius: 16px;
+            padding: 20px 24px;
+            text-align: left;
+            max-width: 250px;
+        }
+
+        .feature-icon {
+            font-size: 1.5rem;
+            margin-bottom: 12px;
+        }
+
+        .feature h3 {
+            font-family: 'Fredoka', sans-serif;
+            font-size: 1rem;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .feature p {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            line-height: 1.5;
+        }
+    </style>
+</head>
+<body>
+    <!-- Stars background -->
+    <div class="stars" id="stars"></div>
+
+    <!-- Back link -->
+    <a href="index.html" class="back-link">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M19 12H5M12 19l-7-7 7-7"/>
+        </svg>
+        Back to Home
+    </a>
+
+    <div class="coming-soon">
+        <div class="icon-container">
+            <div class="earth-icon"></div>
+        </div>
+
+        <h1>Day & Night</h1>
+        <p class="subtitle">
+            Explore how Earth's rotation creates the cycle of day and night,
+            why the Sun rises in the east and sets in the west, and how day length
+            changes with latitude and seasons.
+        </p>
+        <span class="badge">Coming Soon</span>
+
+        <div class="features-preview">
+            <div class="feature">
+                <div class="feature-icon">🌅</div>
+                <h3>Sunrise & Sunset</h3>
+                <p>Watch how Earth's rotation makes the Sun appear to move across the sky.</p>
+            </div>
+            <div class="feature">
+                <div class="feature-icon">🌍</div>
+                <h3>Time Zones</h3>
+                <p>Understand why it's noon in one place while midnight in another.</p>
+            </div>
+            <div class="feature">
+                <div class="feature-icon">📏</div>
+                <h3>Day Length</h3>
+                <p>Explore why summer days are longer and winter days are shorter.</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function generateStars() {
+            const starsContainer = document.getElementById('stars');
+            const starCount = 150;
+
+            for (let i = 0; i < starCount; i++) {
+                const star = document.createElement('div');
+                star.className = 'star';
+                star.style.left = Math.random() * 100 + '%';
+                star.style.top = Math.random() * 100 + '%';
+                star.style.width = star.style.height = (Math.random() * 2 + 1) + 'px';
+                star.style.animationDelay = Math.random() * 3 + 's';
+                star.style.animationDuration = (Math.random() * 2 + 2) + 's';
+                starsContainer.appendChild(star);
+            }
+        }
+        generateStars();
+    </script>
+</body>
+</html>
